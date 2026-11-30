@@ -358,8 +358,14 @@ public static class DiagnosticBundleService
         @"(""[^""]*(?:" + string.Join("|", SecretSuffixes) + @")""\s*:\s*"")((?:[^""\\]|\\.)*)",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
+    // The parsed path strips these too; a token in an address is as much a key as an ApiKey is.
+    private static readonly System.Text.RegularExpressions.Regex UnparsedBaseUrl = new(
+        @"(""[^""]*BaseUrl""\s*:\s*"")((?:[^""\\]|\\.)*)");
+
     private static string MaskUnparsed(string json) =>
-        UnparsedSecret.Replace(json, m => m.Groups[1].Value + Mask(m.Groups[2].Value));
+        UnparsedBaseUrl.Replace(
+            UnparsedSecret.Replace(json, m => m.Groups[1].Value + Mask(m.Groups[2].Value)),
+            m => m.Groups[1].Value + StripUrlCredentials(m.Groups[2].Value));
 
     private static bool IsSecret(string name) =>
         SecretSuffixes.Any(suffix => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));

@@ -115,11 +115,13 @@ public class SettingsService
             {
                 File.Copy(readFrom!, aside, overwrite: true);
                 UnreadableCopy = aside;
-                Log.Warn("Settings file {Path} could not be read; kept as {Aside}, defaults in use", readFrom, aside);
+                Log.Warn("Settings file {Path} could not be read; kept as {Aside}, defaults in use",
+                    DiagnosticBundleService.CollapseUserPaths(readFrom!), DiagnosticBundleService.CollapseUserPaths(aside));
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Settings file {Path} could not be read or set aside", readFrom);
+                Log.Error(ex, "Settings file {Path} could not be read or set aside",
+                    DiagnosticBundleService.CollapseUserPaths(readFrom!));
             }
         }
 

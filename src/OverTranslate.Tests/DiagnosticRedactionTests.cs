@@ -108,11 +108,11 @@ public class DiagnosticRedactionTests
     [Fact]
     public void FileThatIsNotJson_KeepsItsShapeButNotItsKeys()
     {
-        const string broken = "{ \"Theme\": \"Dark\", \"DeepLApiKey\": \"abc\\\"def\", \"OpenAi\": { \"ApiKey\": \"sk-trunc";
+        const string broken = "{ \"Theme\": \"Dark\", \"OpenAiBaseUrl\": \"https://me:tok@host/v1?key=k\", \"DeepLApiKey\": \"abc\\\"def\", \"OpenAi\": { \"ApiKey\": \"sk-trunc";
 
         // Its shape is the bug being reported, but a file cut short still holds the keys before the cut.
         Assert.Equal(
-            "{ \"Theme\": \"Dark\", \"DeepLApiKey\": \"<redacted:8>\", \"OpenAi\": { \"ApiKey\": \"<redacted:8>",
+            "{ \"Theme\": \"Dark\", \"OpenAiBaseUrl\": \"https://host/v1\", \"DeepLApiKey\": \"<redacted:8>\", \"OpenAi\": { \"ApiKey\": \"<redacted:8>",
             DiagnosticBundleService.RedactSettings(broken));
     }
 
